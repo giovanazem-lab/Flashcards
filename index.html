@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flashcards acessíveis</title>
+    <style>
+      :root {
+        --bg: #f5f7ff;
+        --panel: #ffffff;
+        --panel-alt: #eef3ff;
+        --primary: #1d4ed8;
+        --primary-strong: #163ea8;
+        --primary-soft: #dfe9ff;
+        --text: #111827;
+        --muted: #374151;
+        --border: #c7d2fe;
+        --success: #166534;
+        --shadow: rgba(17, 24, 39, 0.12);
+        --focus: #f59e0b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        font-size: 16px;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(180deg, #eef4ff 0%, #f9fbff 100%);
+        color: var(--text);
+        font-family: Arial, Helvetica, sans-serif;
+        line-height: 1.5;
+      }
+
+      .app {
+        width: min(92vw, 760px);
+        padding: 2rem 1.25rem;
+      }
+
+      .header {
+        margin-bottom: 1.5rem;
+      }
+
+      .eyebrow {
+        margin: 0 0 0.5rem;
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--primary-strong);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 4vw, 3rem);
+      }
+
+      .study-panel {
+        background: var(--panel);
+        border: 2px solid var(--border);
+        border-radius: 22px;
+        padding: 1.25rem;
+        box-shadow: 0 12px 30px var(--shadow);
+      }
+
+      .progress-wrap {
+        display: grid;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .progress-label {
+        margin: 0;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 0.8rem;
+        border-radius: 999px;
+        background: var(--panel-alt);
+        overflow: hidden;
+        border: 1px solid var(--border);
+      }
+
+      .progress-fill {
+        width: 25%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--primary) 0%, #4f46e5 100%);
+        transition: width 0.25s ease;
+      }
+
+      .flashcard {
+        width: 100%;
+        min-height: 280px;
+        border: 3px solid var(--primary);
+        border-radius: 24px;
+        background: var(--panel-alt);
+        color: var(--text);
+        padding: 1.5rem;
+        display: grid;
+        align-items: center;
+        text-align: left;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        box-shadow: inset 0 0 0 1px rgba(29, 78, 216, 0.1);
+      }
+
+      .flashcard:hover,
+      .flashcard:focus-visible {
+        transform: translateY(-2px);
+        border-color: var(--primary-strong);
+        box-shadow: 0 8px 18px rgba(29, 78, 216, 0.16);
+      }
+
+      .flashcard:focus-visible,
+      .action-button:focus-visible,
+      .nav-button:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 4px;
+      }
+
+      .flashcard[data-side="back"] {
+        background: #edfdf4;
+        border-color: var(--success);
+      }
+
+      .card-label {
+        display: inline-block;
+        margin-bottom: 0.75rem;
+        font-size: 0.8rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: var(--primary-strong);
+      }
+
+      .flashcard[data-side="back"] .card-label {
+        color: var(--success);
+      }
+
+      .card-content {
+        font-size: clamp(1.3rem, 2vw, 2rem);
+        font-weight: 700;
+        word-break: break-word;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.9rem;
+        justify-content: center;
+        margin-top: 1.5rem;
+      }
+
+      .action-button,
+      .nav-button {
+        border: 2px solid var(--primary);
+        border-radius: 12px;
+        padding: 0.9rem 1.2rem;
+        background: #fff;
+        color: var(--primary-strong);
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        min-width: 140px;
+        transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+      }
+
+      .action-button {
+        background: var(--primary);
+        color: #fff;
+      }
+
+      .action-button:hover,
+      .nav-button:hover {
+        transform: translateY(-1px);
+      }
+
+      .nav-button {
+        min-width: 120px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @media (max-width: 480px) {
+        .study-panel {
+          padding: 1rem;
+        }
+
+        .flashcard {
+          min-height: 220px;
+          padding: 1rem;
+        }
+
+        .action-button,
+        .nav-button {
+          flex: 1 1 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app" aria-label="Flashcards de estudo">
+      <header class="header">
+        <p class="eyebrow">Estudo</p>
+        <h1>Flashcards acessíveis</h1>
+      </header>
+
+      <section class="study-panel" aria-labelledby="flashcard-title">
+        <div class="progress-wrap">
+          <p id="progressText" class="progress-label" aria-live="polite">Cartão 1 de 4</p>
+          <div class="progress-bar" aria-hidden="true">
+            <span id="progressFill" class="progress-fill"></span>
+          </div>
+        </div>
+
+        <button
+          id="flashcard"
+          class="flashcard"
+          type="button"
+          aria-expanded="false"
+          aria-label="Mostrar resposta do cartão 1"
+          data-side="front"
+        >
+          <span>
+            <span class="card-label">Pergunta</span>
+            <span id="cardContent" class="card-content">O que significa A11Y?</span>
+          </span>
+        </button>
+      </section>
+
+      <div class="actions">
+        <button id="prevBtn" class="nav-button" type="button" aria-label="Cartão anterior">Anterior</button>
+        <button id="flipBtn" class="action-button" type="button" aria-label="Virar cartão">Virar cartão</button>
+        <button id="nextBtn" class="nav-button" type="button" aria-label="Próximo cartão">Próximo</button>
+      </div>
+
+      <p id="srStatus" class="sr-only" aria-live="polite"></p>
+    </main>
+
+    <script>
+      const cards = [
+        {
+          question: 'O que significa A11Y?',
+          answer: 'A11Y é a forma curta de “accessibility”, que significa acessibilidade.'
+        },
+        {
+          question: 'Qual a importância de um contraste adequado?',
+          answer: 'Ele ajuda pessoas com baixa visão ou dificuldade de leitura a compreender melhor o conteúdo.'
+        },
+        {
+          question: 'Por que usar textos claros e objetivos?',
+          answer: 'Porque facilita a leitura, melhora a compreensão e reduz a carga cognitiva.'
+        },
+        {
+          question: 'Como os flashcards ficam mais acessíveis?',
+          answer: 'Com foco visível, navegação por teclado, labels claras, tamanho de fonte legível e feedback em voz alta.'
+        }
+      ];
+
+      const flashcard = document.getElementById('flashcard');
+      const cardContent = document.getElementById('cardContent');
+      const progressText = document.getElementById('progressText');
+      const progressFill = document.getElementById('progressFill');
+      const flipBtn = document.getElementById('flipBtn');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const srStatus = document.getElementById('srStatus');
+
+      let currentIndex = 0;
+      let isFlipped = false;
+
+      function renderCard() {
+        const current = cards[currentIndex];
+        const contentText = isFlipped ? current.answer : current.question;
+        const labelText = isFlipped ? 'Resposta' : 'Pergunta';
+
+        flashcard.dataset.side = isFlipped ? 'back' : 'front';
+        flashcard.setAttribute('aria-expanded', String(isFlipped));
+        flashcard.setAttribute('aria-label', `${labelText} do cartão ${currentIndex + 1}: ${contentText}`);
+        flashcard.setAttribute('aria-pressed', String(isFlipped));
+
+        cardContent.textContent = contentText;
+
+        const label = flashcard.querySelector('.card-label');
+        label.textContent = labelText;
+
+        const ratio = ((currentIndex + 1) / cards.length) * 100;
+        progressFill.style.width = `${ratio}%`;
+        progressText.textContent = `Cartão ${currentIndex + 1} de ${cards.length}`;
+
+        flipBtn.textContent = isFlipped ? 'Virar de volta' : 'Virar cartão';
+        flipBtn.setAttribute('aria-label', isFlipped ? 'Virar o cartão de volta' : 'Virar o cartão');
+
+        srStatus.textContent = `Cartão ${currentIndex + 1} de ${cards.length}. ${labelText}: ${contentText}`;
+      }
+
+      function goToCard(nextIndex) {
+        currentIndex = (nextIndex + cards.length) % cards.length;
+        isFlipped = false;
+        renderCard();
+      }
+
+      function toggleCard() {
+        isFlipped = !isFlipped;
+        renderCard();
+      }
+
+      flashcard.addEventListener('click', toggleCard);
+      flipBtn.addEventListener('click', toggleCard);
+      prevBtn.addEventListener('click', () => goToCard(currentIndex - 1));
+      nextBtn.addEventListener('click', () => goToCard(currentIndex + 1));
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          goToCard(currentIndex + 1);
+        }
+
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          goToCard(currentIndex - 1);
+        }
+
+        if (event.key === ' ' || event.key === 'Enter') {
+          const activeElement = document.activeElement;
+          if (activeElement === flashcard || activeElement === flipBtn) {
+            event.preventDefault();
+            toggleCard();
+          }
+        }
+      });
+
+      renderCard();
+    </script>
+  </body>
+</html>
